@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Find the Imposter</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .hide { display: none !important; }
+        /* Custom scrollbar for player list */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-100 min-h-screen flex items-center justify-center p-4 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCI+PGRlZnM+PHBhdHRlcm4gaWQ9InBhdHRlcm4iIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PGNpcmNsZSBjeD0iMjAiIGN5PSIyMCIgcj0iMSIgZmlsbD0iIzMzNDE1NSIvPjwvcGF0dGVybj48L2RlZnM+PHJlY3Qgd2lkdGg9IjEwMCUiIGhlaWdodD0iMTAwJSIgZmlsbD0idXJsKCNwYXR0ZXJuKSIvPjwvc3ZnPg==')]">
+
+    <div class="w-full max-w-md glass-panel rounded-2xl shadow-2xl p-6 md:p-8 space-y-6 relative overflow-hidden">
+        
+        <!-- Header -->
+        <div class="text-center">
+            <h1 class="text-4xl font-extrabold tracking-tight text-transparent bg-clip-text bg-gradient-to-br from-indigo-400 to-purple-500">
+                IMPOSTER
+            </h1>
+            <p class="text-gray-400 text-sm mt-1 font-medium tracking-wide uppercase">Undercover Game</p>
+        </div>
+
+        <!-- System Alerts -->
+        <div id="alert-box" class="hide absolute top-4 left-1/2 transform -translate-x-1/2 bg-red-500/20 border border-red-500/50 text-red-200 px-4 py-2 rounded-lg text-sm text-center shadow-lg w-11/12 z-50 backdrop-blur-sm transition-opacity duration-300">
+            <span id="alert-text"></span>
+        </div>
+
+        <!-- 0. Loading Screen -->
+        <div id="section-loading" class="text-center py-12">
+            <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-500 mx-auto"></div>
+            <p class="mt-4 text-gray-400 animate-pulse">Connecting to servers...</p>
+        </div>
+
+        <!-- 1. Home Screen (Create/Join) -->
+        <div id="section-home" class="hide space-y-6">
+            <div>
+                <label class="block text-sm font-semibold mb-2 text-gray-300">Player Name</label>
+                <input type="text" id="input-name" placeholder="Enter your name" class="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500 transition-all shadow-inner text-white">
+            </div>
+
+            <button id="btn-create" class="w-full bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white font-bold py-3.5 px-4 rounded-xl shadow-lg transform transition active:scale-95">
+                Create New Room
+            </button>
+
+            <div class="relative flex items-center py-2">
+                <div class="flex-grow border-t border-gray-700"></div>
+                <span class="flex-shrink-0 mx-4 text-gray-500 text-xs font-semibold tracking-widest uppercase">Or join existing</span>
+                <div class="flex-grow border-t border-gray-700"></div>
+            </div>
+
+            <div class="flex space-x-3">
+                <input type="text" id="input-code" placeholder="4-Letter Code" maxlength="4" class="w-3/5 uppercase bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all text-center font-bold tracking-widest text-lg text-white shadow-inner">
+                <button id="btn-join" class="w-2/5 bg-gray-700 hover:bg-gray-600 text-white font-bold py-3 px-4 rounded-xl shadow-lg transform transition active:scale-95">
+                    Join
+                </button>
+            </div>
+        </div>
+
+        <!-- 2. Lobby Screen -->
+        <div id="section-lobby" class="hide space-y-5 text-center">
+            <div class="bg-gray-800/80 rounded-xl p-5 border border-gray-700 relative group">
+                <p class="text-xs text-gray-400 uppercase tracking-widest font-semibold">Room Code</p>
+                <h2 id="display-room-code" class="text-5xl font-black text-white tracking-[0.2em] mt-2 mb-3">XXXX</h2>
+                <button id="btn-copy-link" class="bg-gray-700 hover:bg-gray-600 text-gray-200 text-xs py-2 px-4 rounded-lg font-medium transition-colors flex items-center justify-center mx-auto space-x-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+                    </svg>
+                    <span>Copy Invite Link</span>
+                </button>
+            </div>
+
+            <div class="bg-gray-800/50 rounded-xl p-4 border border-gray-700/50 text-left">
+                <div class="flex justify-between items-center mb-3 border-b border-gray-700 pb-2">
+                    <p class="text-sm font-semibold text-gray-300">Players in Room</p>
+                    <span id="player-count" class="bg-purple-500/20 text-purple-300 text-xs px-2 py-1 rounded-md font-bold">0</span>
+                </div>
+                <ul id="player-list" class="space-y-2 text-gray-200 max-h-32 overflow-y-auto pr-2">
+                    <!-- Players injected here -->
+                </ul>
+            </div>
+
+            <div id="host-controls" class="hide space-y-4">
+                <div class="text-left">
+                    <label class="block text-sm font-semibold mb-2 text-gray-300">Select Category</label>
+                    <select id="select-category" class="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 focus:outline-none focus:border-purple-500 transition-colors cursor-pointer text-white appearance-none">
+                        <option value="Tech & Code">Tech & Code</option>
+                        <option value="Cricket">Cricket</option>
+                        <option value="Locations & Hangouts">Locations & Hangouts</option>
+                    </select>
+                </div>
+                <button id="btn-start" class="w-full bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white font-bold py-3.5 px-4 rounded-xl shadow-[0_0_15px_rgba(16,185,129,0.3)] transform transition active:scale-95">
+                    Start Game
+                </button>
+            </div>
+            <p id="waiting-msg" class="text-gray-400 text-sm italic animate-pulse py-2">Waiting for host to begin...</p>
+        </div>
+
+        <!-- 3. Game Screen -->
+        <div id="section-game" class="hide space-y-6 text-center py-4">
+            <p class="text-gray-400 font-medium">Your Secret Word</p>
+            <div class="bg-gray-800 py-10 px-4 rounded-2xl border border-purple-500/30 shadow-[0_0_30px_rgba(168,85,247,0.15)] relative overflow-hidden">
+                <!-- Decorative element -->
+                <div class="absolute -top-10 -right-10 w-24 h-24 bg-purple-500/10 rounded-full blur-xl"></div>
+                <h2 id="display-word" class="text-4xl font-extrabold text-white break-words relative z-10">Loading...</h2>
+            </div>
+            
+            <p class="text-sm text-gray-400 max-w-[250px] mx-auto">Describe your word with a single sentence. Discuss and vote for the Imposter!</p>
+
+            <div id="game-host-controls" class="hide pt-6 mt-6">
+                <button id="btn-reveal" class="w-full bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 font-bold py-3 px-4 rounded-xl transition active:scale-95">
+                    End Game & Reveal Imposter
+                </button>
+            </div>
+        </div>
+
+        <!-- 4. Reveal Screen -->
+        <div id="section-reveal" class="hide space-y-6 text-center py-2">
+            <h2 class="text-xl font-semibold text-gray-300 uppercase tracking-widest">The Imposter is</h2>
+            
+            <div class="bg-gradient-to-br from-red-500 to-rose-600 py-6 px-4 rounded-2xl shadow-[0_0_30px_rgba(244,63,94,0.3)] animate-[bounce_1s_ease-in-out_1]">
+                <h2 id="display-imposter" class="text-4xl font-black text-white tracking-wide drop-shadow-md">NAME</h2>
+            </div>
+
+            <div class="bg-gray-800 rounded-xl p-5 border border-gray-700 text-left mt-6 shadow-inner">
+                <p class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-3">Word Summary</p>
+                <div class="space-y-3">
+                    <div class="flex justify-between items-center">
+                        <span class="font-semibold text-gray-300">Regular Word</span>
+                        <span id="summary-regular" class="font-bold text-teal-400 text-right"></span>
+                    </div>
+                    <div class="border-t border-gray-700"></div>
+                    <div class="flex justify-between items-center">
+                        <span class="font-semibold text-gray-300">Imposter Word</span>
+                        <span id="summary-imposter" class="font-bold text-rose-400 text-right"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div id="reveal-host-controls" class="hide pt-4">
+                <button id="btn-play-again" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3.5 px-4 rounded-xl shadow-lg transform transition active:scale-95">
+                    Play Another Round
+                </button>
+            </div>
+            <p id="reveal-waiting-msg" class="text-gray-400 text-sm italic py-2">Waiting for host to start a new round...</p>
+        </div>
+
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Global Configuration
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'imposter-game-app';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : { projectId: "mock-project" };
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+
+        // Game Data Categories based on request
+        const WORD_CATEGORIES = {
+            'Tech & Code': [
+                ["REST API", "gRPC"], ["Microservices", "Monolith"], ["Kafka", "RabbitMQ"]
+            ],
+            'Cricket': [
+                ["Spin", "Pace"], ["Pitch", "Crease"], ["Mitchell Starc", "Pat Cummins"]
+            ],
+            'Locations & Hangouts': [
+                ["Gomti Nagar", "Munnekollal"], ["Ranchi", "Varanasi"], ["Udipi Gokarna Cafe", "Rameshwaram Cafe"]
+            ]
+        };
+
+        // State Variables
+        let currentUser = null;
+        let playerName = "";
+        let currentRoomCode = null;
+        let isHost = false;
+        let unsubscribeRoom = null;
+
+        // DOM Elements
+        const DOM = {
+            alertBox: document.getElementById('alert-box'),
+            alertText: document.getElementById('alert-text'),
+            sections: {
+                loading: document.getElementById('section-loading'),
+                home: document.getElementById('section-home'),
+                lobby: document.getElementById('section-lobby'),
+                game: document.getElementById('section-game'),
+                reveal: document.getElementById('section-reveal'),
+            },
+            inputs: {
+                name: document.getElementById('input-name'),
+                code: document.getElementById('input-code'),
+                category: document.getElementById('select-category'),
+            },
+            buttons: {
+                create: document.getElementById('btn-create'),
+                join: document.getElementById('btn-join'),
+                start: document.getElementById('btn-start'),
+                reveal: document.getElementById('btn-reveal'),
+                playAgain: document.getElementById('btn-play-again'),
+                copyLink: document.getElementById('btn-copy-link'),
+            },
+            displays: {
+                roomCode: document.getElementById('display-room-code'),
+                playerList: document.getElementById('player-list'),
+                playerCount: document.getElementById('player-count'),
+                word: document.getElementById('display-word'),
+                imposter: document.getElementById('display-imposter'),
+                summaryRegular: document.getElementById('summary-regular'),
+                summaryImposter: document.getElementById('summary-imposter'),
+                hostControls: document.getElementById('host-controls'),
+                waitingMsg: document.getElementById('waiting-msg'),
+                gameHostControls: document.getElementById('game-host-controls'),
+                revealHostControls: document.getElementById('reveal-host-controls'),
+                revealWaitingMsg: document.getElementById('reveal-waiting-msg'),
+            }
+        };
+
+        function showAlert(msg) {
+            DOM.alertText.textContent = msg;
+            DOM.alertBox.classList.remove('hide');
+            setTimeout(() => {
+                DOM.alertBox.classList.add('hide');
+            }, 3500);
+        }
+
+        function showSection(sectionKey) {
+            Object.values(DOM.sections).forEach(sec => sec.classList.add('hide'));
+            if (DOM.sections[sectionKey]) {
+                DOM.sections[sectionKey].classList.remove('hide');
+            }
+        }
+
+        function generateRoomCode() {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            let code = '';
+            for (let i = 0; i < 4; i++) {
+                code += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return code;
+        }
+
+        // CRITICAL RULE: Strict Firebase Paths for public data
+        function getRoomDocRef(code) {
+            return doc(db, 'artifacts', appId, 'public', 'data', 'rooms', code);
+        }
+
+        // Check for ?room= URL parameter for invite links
+        function checkForInviteLink() {
+            try {
+                const urlParams = new URLSearchParams(window.location.search);
+                const roomFromUrl = urlParams.get('room');
+                if (roomFromUrl && roomFromUrl.length === 4) {
+                    DOM.inputs.code.value = roomFromUrl.toUpperCase();
+                    // Optionally notify user
+                    setTimeout(() => showAlert("Invite code applied! Enter name to join."), 500);
+                }
+            } catch (e) {
+                console.warn("Could not parse URL params", e);
+            }
+        }
+
+        async function initAuth() {
+            try {
+                if (initialAuthToken) {
+                    await signInWithCustomToken(auth, initialAuthToken);
+                } else {
+                    await signInAnonymously(auth);
+                }
+                
+                currentUser = auth.currentUser;
+                if (!currentUser) throw new Error("Authentication failed");
+                
+                showSection('home');
+                checkForInviteLink();
+                
+                // Retrieve saved name if exists
+                const savedName = localStorage.getItem('imposterPlayerName');
+                if (savedName) DOM.inputs.name.value = savedName;
+
+            } catch (error) {
+                console.error("Auth Error:", error);
+                showAlert("Failed to connect to game servers.");
+            }
+        }
+
+        async function createRoom() {
+            if (!currentUser) return;
+            playerName = DOM.inputs.name.value.trim();
+            if (!playerName) return showAlert("Please enter your name!");
+            localStorage.setItem('imposterPlayerName', playerName);
+
+            try {
+                DOM.buttons.create.disabled = true;
+                DOM.buttons.create.innerHTML = "Creating...";
+
+                const code = generateRoomCode();
+                currentRoomCode = code;
+                isHost = true;
+
+                const roomRef = getRoomDocRef(code);
+                await setDoc(roomRef, {
+                    hostId: currentUser.uid,
+                    status: 'waiting',
+                    category: DOM.inputs.category.value || 'Tech & Code',
+                    players: [{ uid: currentUser.uid, name: playerName }],
+                    imposterId: null,
+                    regularWord: null,
+                    imposterWord: null,
+                    createdAt: Date.now()
+                });
+
+                setupRoomListener();
+                
+            } catch (err) {
+                console.error(err);
+                showAlert("Failed to create room.");
+                DOM.buttons.create.disabled = false;
+                DOM.buttons.create.innerHTML = "Create New Room";
+            }
+        }
+
+        async function joinRoom() {
+            if (!currentUser) return;
+            playerName = DOM.inputs.name.value.trim();
+            const codeInput = DOM.inputs.code.value.trim().toUpperCase();
+
+            if (!playerName) return showAlert("Please enter your name!");
+            if (codeInput.length !== 4) return showAlert("Enter a valid 4-letter code.");
+            localStorage.setItem('imposterPlayerName', playerName);
+
+            try {
+                DOM.buttons.join.disabled = true;
+                DOM.buttons.join.innerHTML = "Joining...";
+
+                const roomRef = getRoomDocRef(codeInput);
+                const docSnap = await getDoc(roomRef);
+
+                if (!docSnap.exists()) {
+                    throw new Error("Room not found!");
+                }
+
+                const data = docSnap.data();
+                if (data.status !== 'waiting') {
+                    throw new Error("Game is already in progress!");
+                }
+
+                // Add player to room if not already in array
+                let players = data.players || [];
+                if (!players.find(p => p.uid === currentUser.uid)) {
+                    players.push({ uid: currentUser.uid, name: playerName });
+                    await updateDoc(roomRef, { players });
+                }
+
+                currentRoomCode = codeInput;
+                isHost = (data.hostId === currentUser.uid);
+                
+                setupRoomListener();
+
+            } catch (err) {
+                console.error(err);
+                showAlert(err.message || "Failed to join room.");
+                DOM.buttons.join.disabled = false;
+                DOM.buttons.join.innerHTML = "Join";
+            }
+        }
+
+        async function startGame() {
+            if (!isHost || !currentRoomCode) return;
+            
+            const category = DOM.inputs.category.value;
+            const pairs = WORD_CATEGORIES[category];
+            const pair = pairs[Math.floor(Math.random() * pairs.length)];
+            
+            // Randomly assign regular vs imposter word
+            const isFirstWordImposter = Math.random() < 0.5;
+            const regularWord = isFirstWordImposter ? pair[1] : pair[0];
+            const imposterWord = isFirstWordImposter ? pair[0] : pair[1];
+
+            try {
+                DOM.buttons.start.disabled = true;
+                const roomRef = getRoomDocRef(currentRoomCode);
+                const docSnap = await getDoc(roomRef);
+                const data = docSnap.data();
+                
+                if (data.players.length < 3) {
+                    DOM.buttons.start.disabled = false;
+                    return showAlert("Need at least 3 players to start!");
+                }
+
+                // Pick random imposter
+                const imposterIndex = Math.floor(Math.random() * data.players.length);
+                const imposterId = data.players[imposterIndex].uid;
+
+                await updateDoc(roomRef, {
+                    status: 'playing',
+                    category: category,
+                    regularWord: regularWord,
+                    imposterWord: imposterWord,
+                    imposterId: imposterId
+                });
+                
+            } catch (err) {
+                console.error(err);
+                showAlert("Failed to start game.");
+                DOM.buttons.start.disabled = false;
+            }
+        }
+
+        async function revealImposter() {
+            if (!isHost || !currentRoomCode) return;
+            try {
+                await updateDoc(getRoomDocRef(currentRoomCode), { status: 'revealed' });
+            } catch (err) {
+                console.error(err);
+                showAlert("Failed to reveal imposter.");
+            }
+        }
+
+        async function resetGame() {
+            if (!isHost || !currentRoomCode) return;
+            try {
+                DOM.buttons.playAgain.disabled = true;
+                await updateDoc(getRoomDocRef(currentRoomCode), { 
+                    status: 'waiting',
+                    imposterId: null,
+                    regularWord: null,
+                    imposterWord: null
+                });
+                DOM.buttons.playAgain.disabled = false;
+            } catch (err) {
+                console.error(err);
+                showAlert("Failed to restart lobby.");
+                DOM.buttons.playAgain.disabled = false;
+            }
+        }
+
+        function setupRoomListener() {
+            if (unsubscribeRoom) unsubscribeRoom();
+            
+            const roomRef = getRoomDocRef(currentRoomCode);
+            
+            unsubscribeRoom = onSnapshot(roomRef, (docSnap) => {
+                if (!docSnap.exists()) {
+                    showAlert("The room was closed.");
+                    showSection('home');
+                    return;
+                }
+                const data = docSnap.data();
+                renderUIBasedOnState(data);
+            }, (error) => {
+                console.error("Snapshot error:", error);
+                showAlert("Lost connection to the room.");
+            });
+        }
+
+        function renderUIBasedOnState(data) {
+            isHost = (data.hostId === currentUser.uid);
+
+            if (data.status === 'waiting') {
+                showSection('lobby');
+                DOM.displays.roomCode.textContent = currentRoomCode;
+                
+                // Update player list
+                DOM.displays.playerCount.textContent = data.players.length;
+                DOM.displays.playerList.innerHTML = '';
+                data.players.forEach(p => {
+                    const li = document.createElement('li');
+                    li.className = "flex items-center justify-between bg-gray-800/50 p-2 rounded-lg border border-gray-700/50";
+                    li.innerHTML = `
+                        <div class="flex items-center space-x-3">
+                            <div class="w-2.5 h-2.5 rounded-full ${p.uid === currentUser.uid ? 'bg-indigo-400 shadow-[0_0_8px_rgba(129,140,248,0.6)]' : 'bg-gray-500'}"></div>
+                            <span class="${p.uid === currentUser.uid ? 'font-bold text-white' : 'text-gray-300'}">${p.name}</span>
+                        </div>
+                        ${p.uid === data.hostId ? '<span class="text-[10px] uppercase font-bold bg-amber-500/20 px-2 py-1 rounded text-amber-300">Host</span>' : ''}
+                    `;
+                    DOM.displays.playerList.appendChild(li);
+                });
+
+                if (isHost) {
+                    DOM.displays.hostControls.classList.remove('hide');
+                    DOM.displays.waitingMsg.classList.add('hide');
+                    DOM.buttons.start.disabled = false;
+                } else {
+                    DOM.displays.hostControls.classList.add('hide');
+                    DOM.displays.waitingMsg.classList.remove('hide');
+                }
+
+            } else if (data.status === 'playing') {
+                showSection('game');
+                
+                const isImposter = (currentUser.uid === data.imposterId);
+                DOM.displays.word.textContent = isImposter ? data.imposterWord : data.regularWord;
+
+                if (isHost) {
+                    DOM.displays.gameHostControls.classList.remove('hide');
+                } else {
+                    DOM.displays.gameHostControls.classList.add('hide');
+                }
+
+            } else if (data.status === 'revealed') {
+                showSection('reveal');
+                
+                const imposterObj = data.players.find(p => p.uid === data.imposterId);
+                DOM.displays.imposter.textContent = imposterObj ? imposterObj.name : "Unknown";
+                
+                DOM.displays.summaryRegular.textContent = data.regularWord;
+                DOM.displays.summaryImposter.textContent = data.imposterWord;
+
+                if (isHost) {
+                    DOM.displays.revealHostControls.classList.remove('hide');
+                    DOM.displays.revealWaitingMsg.classList.add('hide');
+                } else {
+                    DOM.displays.revealHostControls.classList.add('hide');
+                    DOM.displays.revealWaitingMsg.classList.remove('hide');
+                }
+            }
+        }
+
+        function copyInviteLink() {
+            if (!currentRoomCode) return;
+            
+            // Reconstruct URL with query parameter
+            const baseUrl = window.location.origin + window.location.pathname;
+            const inviteUrl = `${baseUrl}?room=${currentRoomCode}`;
+            
+            // Cross-browser clipboard trick for iframes
+            const tempInput = document.createElement('input');
+            tempInput.value = inviteUrl;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            
+            // Visual feedback
+            const originalText = DOM.buttons.copyLink.innerHTML;
+            DOM.buttons.copyLink.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-emerald-400" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg> <span class="text-emerald-400">Copied!</span>`;
+            
+            setTimeout(() => {
+                DOM.buttons.copyLink.innerHTML = originalText;
+            }, 2500);
+        }
+
+        DOM.buttons.create.addEventListener('click', createRoom);
+        DOM.buttons.join.addEventListener('click', joinRoom);
+        DOM.buttons.start.addEventListener('click', startGame);
+        DOM.buttons.reveal.addEventListener('click', revealImposter);
+        DOM.buttons.playAgain.addEventListener('click', resetGame);
+        DOM.buttons.copyLink.addEventListener('click', copyInviteLink);
+
+        // Allow 'Enter' key to trigger Join
+        DOM.inputs.code.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') joinRoom();
+        });
+        DOM.inputs.name.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                if (DOM.inputs.code.value.length === 4) joinRoom();
+            }
+        });
+
+        // Start initialization on load
+        window.addEventListener('load', initAuth);
+
+    </script>
+</body>
+</html>
