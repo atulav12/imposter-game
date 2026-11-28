@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f8f1e9">
+<title>Atul & Shweta | The Beginning of Forever</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@300;400&family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#59463b;--gold:#b18a5b;--rose:#b9857d;--muted:#927f70;--line:#dfc8a7}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:25px 15px;color:var(--ink);font-family:"DM Sans",sans-serif;background:radial-gradient(ellipse at 8% 12%,#e7d4c1 0,transparent 34%),radial-gradient(ellipse at 92% 88%,#e6d1c8 0,transparent 32%),linear-gradient(145deg,#f9f3ec,#eee1d6)}
+.card{position:relative;isolation:isolate;overflow:hidden;width:min(790px,100%);padding:clamp(42px,7vw,76px) clamp(18px,6vw,65px) 34px;text-align:center;background:rgba(255,252,247,.88);border:1px solid #c9aa80;outline:1px solid rgba(255,255,255,.9);outline-offset:6px;box-shadow:0 28px 90px #57402b20}
+.card:before,.card:after{content:"";position:absolute;width:75px;height:75px;border-color:#dfc8a7;pointer-events:none}
+.card:before{top:14px;left:14px;border-top:1px solid;border-left:1px solid}.card:after{right:14px;bottom:14px;border-right:1px solid;border-bottom:1px solid}
+.eyebrow{font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--muted)}
+.top{display:flex;align-items:center;justify-content:center;gap:13px}.top:before,.top:after{content:"";width:35px;height:1px;background:var(--line)}
+h1{margin:25px 0 0;font:500 clamp(55px,11vw,98px)/.95 "Cormorant Garamond",serif;letter-spacing:-.04em;color:#665044}
+.amp{font:clamp(42px,8vw,70px) "Great Vibes",cursive;color:var(--rose);padding:0 7px}
+.script{margin:12px 0 20px;font:clamp(28px,5vw,39px) "Great Vibes",cursive;color:var(--rose)}
+.ornament{margin:25px auto;color:var(--gold);letter-spacing:.5em}.date{margin-top:10px;font:clamp(22px,4vw,30px) "Cormorant Garamond",serif}
+.time{margin-top:6px;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.caption{margin:35px 0 15px;font-size:10px;letter-spacing:.25em;text-transform:uppercase;color:var(--muted)}
+.timer{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:620px;margin:auto}
+.unit{padding:18px 4px 14px;background:linear-gradient(145deg,#fcf7f0,#f0e4d8);border:1px solid #dfc8a755;box-shadow:inset 0 1px #fff}
+.number{display:block;font:500 clamp(36px,7vw,58px)/1 "Cormorant Garamond",serif;color:var(--gold);font-variant-numeric:tabular-nums}
+.label{display:block;margin-top:9px;font-size:9px;letter-spacing:.17em;color:var(--muted)}
+.footer{margin:28px 0 0;font:italic 21px "Cormorant Garamond",serif;color:#8c7064}
+.venue{margin-top:15px;font-size:10px;letter-spacing:.17em;text-transform:uppercase;color:#a08d7e}
+.bottom{margin-top:22px;color:var(--gold);letter-spacing:.45em}
+.spark{position:absolute;color:#c5a274;opacity:.55}.s1{top:24%;left:8%}.s2{top:31%;right:8%}.s3{bottom:23%;left:12%}.s4{bottom:28%;right:12%}
+@media(max-width:460px){.timer{gap:6px}.unit{padding:15px 2px 12px}.label{font-size:8px;letter-spacing:.1em}.footer{font-size:19px}.card:before,.card:after{width:50px;height:50px}}
+@media(prefers-reduced-motion:no-preference){.card{animation:rise .8s ease-out both}@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}}
+</style></head><body>
+<main class="card">
+<span class="spark s1">✧</span><span class="spark s2">✧</span><span class="spark s3">✦</span><span class="spark s4">✦</span>
+<div class="top eyebrow">Together with our families</div>
+<h1>Atul <span class="amp">&</span> Shweta</h1>
+<div class="script">The beginning of forever</div>
+<div class="ornament">✧　✦　✧</div>
+<div class="eyebrow">Please save the date</div>
+<div class="date">Saturday, 5 December 2026</div>
+<div class="time">Eleven o'clock in the morning · IST</div>
+<div class="caption">Counting every moment until we say yes</div>
+<section class="timer" aria-label="Time remaining">
+<div class="unit"><span class="number" id="days">--</span><span class="label">DAYS</span></div>
+<div class="unit"><span class="number" id="hours">--</span><span class="label">HOURS</span></div>
+<div class="unit"><span class="number" id="minutes">--</span><span class="label">MINUTES</span></div>
+<div class="unit"><span class="number" id="seconds">--</span><span class="label">SECONDS</span></div>
+</section>
+<p class="footer" id="message">A little closer to our happily ever after.</p>
+<div class="venue">Hotel Bandhan · Lucknow</div><div class="bottom">♡　✧　♡</div>
+</main>
+<script>
+const target=new Date("2026-12-05T11:00:00+05:30").getTime();
+const pad=n=>String(n).padStart(2,"0");
+function tick(){let d=target-Date.now();if(d<=0){["days","hours","minutes","seconds"].forEach(x=>document.getElementById(x).textContent="00");document.getElementById("message").textContent="Today is the day. Here's to forever. ♡";return}
+const days=Math.floor(d/86400000);d%=86400000;const hours=Math.floor(d/3600000);d%=3600000;const minutes=Math.floor(d/60000);d%=60000;const seconds=Math.floor(d/1000);
+document.getElementById("days").textContent=days;document.getElementById("hours").textContent=pad(hours);document.getElementById("minutes").textContent=pad(minutes);document.getElementById("seconds").textContent=pad(seconds)}
+tick();setInterval(tick,1000);
+</script></body></html>
